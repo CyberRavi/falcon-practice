@@ -4,7 +4,7 @@ A tiny sandbox repo for trying out the pull request workflow.
 
 ## What is this?
 
-This repo doesn't do anything fancy — it exists so we can practice openning
+This repo doesn't do anything fancy — it exists so we can practice opening
 issues, branching, and shipping small pull requests.
 
 ## Getting started
