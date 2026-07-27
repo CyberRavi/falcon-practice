@@ -1,0 +1,91 @@
+CREATE TABLE IF NOT EXISTS delivery_routes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  day_rate REAL NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS titles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  is_newspaper INTEGER NOT NULL DEFAULT 1,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS daily_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entry_date TEXT NOT NULL UNIQUE,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS daily_log_routes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  daily_log_id INTEGER NOT NULL REFERENCES daily_logs(id) ON DELETE CASCADE,
+  delivery_route_id INTEGER NOT NULL REFERENCES delivery_routes(id),
+  full_coverage INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(daily_log_id, delivery_route_id)
+);
+
+CREATE TABLE IF NOT EXISTS daily_log_route_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  daily_log_route_id INTEGER NOT NULL REFERENCES daily_log_routes(id) ON DELETE CASCADE,
+  title_id INTEGER NOT NULL REFERENCES titles(id),
+  copies INTEGER NOT NULL CHECK(copies >= 0),
+  UNIQUE(daily_log_route_id, title_id)
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  item_rate REAL NOT NULL DEFAULT 0.10,
+  full_coverage_rate REAL NOT NULL DEFAULT 10.00,
+  vat_rate REAL NOT NULL DEFAULT 25.50,
+  next_invoice_number INTEGER NOT NULL DEFAULT 1001,
+  payment_terms_days INTEGER NOT NULL DEFAULT 14,
+  notice_period_days INTEGER NOT NULL DEFAULT 8,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  business_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS vendor_profile (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  name TEXT NOT NULL,
+  business_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  iban TEXT NOT NULL,
+  bic TEXT NOT NULL,
+  email TEXT NOT NULL,
+  vat_id TEXT NOT NULL,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_number TEXT NOT NULL UNIQUE,
+  client_id INTEGER NOT NULL REFERENCES clients(id),
+  period_start TEXT NOT NULL,
+  period_end TEXT NOT NULL,
+  issue_date TEXT NOT NULL,
+  due_date TEXT NOT NULL,
+  vat_rate REAL NOT NULL,
+  subtotal REAL NOT NULL,
+  vat_amount REAL NOT NULL,
+  total REAL NOT NULL,
+  line_items_json TEXT NOT NULL,
+  vendor_snapshot_json TEXT NOT NULL,
+  client_snapshot_json TEXT NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
