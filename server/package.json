@@ -1,0 +1,22 @@
+{
+  "name": "falcon-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "@react-pdf/renderer": "^4.3.0",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
